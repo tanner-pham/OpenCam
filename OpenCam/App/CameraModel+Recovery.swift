@@ -55,7 +55,7 @@ extension CameraModel {
             isRecoveryDeferred = true
             return
         }
-        recover()
+        recover(blamesSelection: !RuntimeErrorText.isStartFailed(message))
     }
 
     /// The stopped state's "Try again": configures the current selection again and starts the session.
@@ -120,11 +120,13 @@ extension CameraModel {
     }
 
     /// The one automatic recovery, by the rules of the plan: back to the confirmed selection when another one stopped, to
-    /// the default when nothing is confirmed yet, else the same configuration once more.
-    private func recover() {
+    /// the default when nothing is confirmed yet, else the same configuration once more. A start that did not run says
+    /// nothing about the selection (`blamesSelection` false), so it only gets the same configuration once more: nothing is
+    /// replaced, saved over or blamed in a notice.
+    private func recover(blamesSelection: Bool = true) {
         isRecoveryUnconfirmed = true
         let running = lastWorking
-        if let confirmed, running?.configuration != confirmed.configuration {
+        if blamesSelection, let confirmed, running?.configuration != confirmed.configuration {
             // The same allowance as rule 5: once per configuration until a user action, so a confirmed configuration that
             // keeps coming back (a look's frame fallback, say) cannot loop. Without it the stopped state stands.
             guard confirmed.configuration != autoRestarted else { return }
@@ -132,7 +134,7 @@ extension CameraModel {
             show(Self.formatFailedNotice, from: .configuration)
             restore(confirmed)
             restart(confirmed.configuration)
-        } else if confirmed == nil, let defaultSelection, defaultSelection != currentSelection {
+        } else if blamesSelection, confirmed == nil, let defaultSelection, defaultSelection != currentSelection {
             show(Self.formatFailedNotice, from: .configuration)
             select(defaultSelection)
             restart(sessionConfiguration)
