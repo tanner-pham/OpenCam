@@ -345,6 +345,27 @@ import Testing
         #expect(await eventually { model.phase == .ready })
     }
 
+    /// A start that does not run is said by the session as a runtime error that is not a reset (`CameraSession.start`). Try
+    /// again made while the camera still cannot start leaves the stopped state, never a ready camera with no picture; once a
+    /// start runs, Try again brings the camera back.
+    @Test func tryAgainWhileTheStartDoesNotRunStaysStopped() async throws {
+        let notStarted = RuntimeErrorText.startFailedMessage(applied: "lens: wide, mode: video")
+        #expect(!CameraModel.isMediaServicesReset(notStarted)); #expect(notStarted.contains("lens: wide, mode: video"))
+        #expect(notStarted != RuntimeErrorText.restartFailedMessage(applied: "lens: wide, mode: video"))
+        let (model, fake, _) = try attachedModel()
+        #expect(await confirmed(model))
+        try await stopTwice(model)
+        await fake.setOnNextStart { @MainActor in model.apply(.runtimeError(notStarted)) }
+        model.retryCamera()
+        await model.waitForQueuedConfigures()
+        // Longer than the confirmation delay: nothing confirms a start that did not run.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(model.isCameraStopped)
+        model.retryCamera()
+        await model.waitForQueuedConfigures()
+        #expect(await eventually { model.phase == .ready })
+    }
+
     /// A restart after a reset during a rescan leaves the rescan's phase; the rescan's own start makes the camera ready.
     @Test func aRestartDuringARescanLeavesItsPhase() throws {
         let (model, _, _) = try attachedModel()
