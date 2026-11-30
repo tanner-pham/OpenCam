@@ -28,7 +28,8 @@ A failed check is information, not an emergency: note what happened and move on.
 
 ## 3. Photos
 
-- [ ] 1x, RAW + HEIF at 48 MP: one press writes `OC_000n.DNG` and `.HEIC` (Files > OpenCam > Captures). On the Mac, `mdls -name kMDItemPixelWidth -name kMDItemPixelHeight` on the DNG shows the sensor size.
+- [ ] 1x, RAW + HEIF: the size row offers 12 MP only, with 24 MP and 48 MP dimmed and "RAW + HEIF records at up to 12 MP." under it (the phone delivers RAW at 4032 x 3024 whatever is asked, measured 19 Nov 2026). One press writes `OC_000n.DNG` and `.HEIC` (Files > OpenCam > Captures). On the Mac, `mdls -name kMDItemPixelWidth -name kMDItemPixelHeight` shows 4032 x 3024 for both.
+- [ ] 1x, HEIF at 48 MP: the `.HEIC` is 8064 x 6048.
 - [ ] RAW alone and HEIF alone each write the right file. No size offered fails.
 - [ ] RAW and RAW + HEIF are offered on 0.5x and 1x only. 0.5x RAW writes a DNG. On 2x the RAW chips read "RAW needs the 0.5x or 1x lens." and HEIF works.
 - [ ] Both front lenses are HEIF only: HEIF works and no RAW is offered.
@@ -228,7 +229,8 @@ The system's camera service crashed by itself on 18 and 21 Nov 2026 (iOS 27.3 be
 - [ ] After a reset with OpenCam in front: "The camera stopped." shows for at most about 8 s, then the picture comes back with no tap.
 - [ ] `opencam-errors.log` then holds the `-11819` line and either `The session started again — {tries: N}` or no further line (the first try ran). Note N.
 - [ ] If "Try again" does show, leave the app and come back: the picture returns with no tap.
-- [ ] Known gap: a Try again made while the service is still down can leave a black picture with no message. Note it if seen.
+- [ ] A Try again made while the service is still down: "The camera stopped." stays, and the log holds `The session did not start`. A black picture with no message is a failure: note what was tapped.
+- [ ] With the camera in use elsewhere (a FaceTime call, or a second app beside OpenCam on the open phone), launch OpenCam: the interruption notice shows. Note whether "The camera stopped." flashes first, and whether the log holds `The session did not start` (it should not: an interrupted session is not a failed start).
 
 ## 9. Things to decide after holding it
 
