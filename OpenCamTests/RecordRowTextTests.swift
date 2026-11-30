@@ -81,9 +81,22 @@ import Testing
         #expect(!stripped.videoOptions.contains { $0.colour == .appleLog || $0.colour == .appleLog2 })
         #expect(stripped.writerOptions.isEmpty)
         #expect(!stripped.withWriterOptions(.all).writerOptions.isEmpty)
-        // RAW photos come at 12 MP only on the phone (measured 19 Nov 2026); HEIF keeps every size.
+        // RAW photos come at 12 MP only on the back cameras (measured 19 Nov 2026); HEIF keeps every size.
         #expect(stripped.photoOptions.contains { $0.format.includesRAW })
         #expect(!stripped.photoOptions.contains { $0.format.includesRAW && $0.megapixels > 12 })
         #expect(stripped.photoOptions.contains { $0.format == .heif && $0.megapixels == 48 })
+    }
+
+    /// The bundled copy of the phone's scan is from 10 Nov 2026, when RAW was still listed at every size. Since 11 Nov the
+    /// scan lists RAW at the photo preset format's own size only, 4032 wide on each camera that has RAW: 17 photo options,
+    /// with RAW still on every lens that had it (the outer front camera's is 4032 x 4032).
+    @Test func thePhoneFormatsFlagKeepsRAWAtThePresetSizeOnEveryLens() throws {
+        let duo = try Fixture.loadDuo()
+        let stripped = duo.asThePhoneScans()
+        let raw = stripped.photoOptions.filter { $0.format.includesRAW }
+        #expect(stripped.photoOptions.count == 17)
+        #expect(raw.allSatisfy { $0.width == 4032 })
+        #expect(Set(raw.map(\.lensID)) == Set(duo.photoOptions.filter { $0.format.includesRAW }.map(\.lensID)))
+        #expect(stripped.photoOptions.filter { $0.format == .heif } == duo.photoOptions.filter { $0.format == .heif })
     }
 }
