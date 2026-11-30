@@ -273,6 +273,14 @@ actor CameraSession: SessionConfigurator {
         guard !session.isRunning else { return }
         launchMarks?.mark("session startRunning")
         session.startRunning()
+        // A start that does not run posts no runtime error (seen on the Duo, 21 Nov 2026), so the model would call a black
+        // picture ready. Said here, it reaches the stopped state and Try again like any other stop. An interrupted session
+        // does not run either, but it resumes by itself when the interruption ends, so that is not a failed start.
+        guard session.isRunning || session.isInterrupted else {
+            Self.logger.error("[CameraSession:start] The session did not start — {isRunning: false, isInterrupted: false}")
+            continuation.yield(.runtimeError(RuntimeErrorText.startFailedMessage(applied: appliedConfiguration.withLock { $0 })))
+            return
+        }
         restoreLens()
         launchMarks?.mark("session running")
         allowHapticsWhileRecording()

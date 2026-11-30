@@ -345,6 +345,50 @@ import Testing
         #expect(await eventually { model.phase == .ready })
     }
 
+    /// A start that did not run says nothing about the selection: at a launch with a saved selection that is not the default,
+    /// nothing is replaced, saved over or blamed in a notice. The same configuration is started once more; when that start
+    /// does not run either, the stopped state stands.
+    @Test func aStartThatDoesNotRunAtLaunchKeepsTheSelection() async throws {
+        var saved = try firstLaunchSelection()
+        saved.record = Self.other
+        let (model, fake, defaults) = try attachedModel(saved: saved)
+        let before = model.currentSelection
+        #expect(model.record == Self.other)
+        let notStarted = RuntimeErrorText.startFailedMessage(applied: nil)
+        #expect(RuntimeErrorText.isStartFailed(notStarted)); #expect(!RuntimeErrorText.isStartFailed(Self.stop))
+        #expect(!RuntimeErrorText.isStartFailed(RuntimeErrorText.restartFailedMessage(applied: nil)))
+        await fake.setOnNextStart { @MainActor in model.apply(.runtimeError(notStarted)) }
+        model.apply(.runtimeError(notStarted))
+        await model.waitForQueuedConfigures()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(model.isCameraStopped)
+        #expect(model.currentSelection == before); #expect(SavedSelections.load(from: defaults) == before)
+        #expect(model.notice == nil)
+        #expect(await fake.calls == ["configure", "start"])
+    }
+
+    /// The model's side only: the session's own check (`CameraSession.start`, which says a start that does not run as a
+    /// runtime error that is not a reset) drives the real capture session and has no test. Try again made while the camera
+    /// still cannot start leaves the stopped state, never a ready camera with no picture; once a start runs, Try again
+    /// brings the camera back.
+    @Test func tryAgainWhileTheStartDoesNotRunStaysStopped() async throws {
+        let notStarted = RuntimeErrorText.startFailedMessage(applied: "lens: wide, mode: video")
+        #expect(!CameraModel.isMediaServicesReset(notStarted)); #expect(notStarted.contains("lens: wide, mode: video"))
+        #expect(notStarted != RuntimeErrorText.restartFailedMessage(applied: "lens: wide, mode: video"))
+        let (model, fake, _) = try attachedModel()
+        #expect(await confirmed(model))
+        try await stopTwice(model)
+        await fake.setOnNextStart { @MainActor in model.apply(.runtimeError(notStarted)) }
+        model.retryCamera()
+        await model.waitForQueuedConfigures()
+        // Longer than the confirmation delay: nothing confirms a start that did not run.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(model.isCameraStopped)
+        model.retryCamera()
+        await model.waitForQueuedConfigures()
+        #expect(await eventually { model.phase == .ready })
+    }
+
     /// A restart after a reset during a rescan leaves the rescan's phase; the rescan's own start makes the camera ready.
     @Test func aRestartDuringARescanLeavesItsPhase() throws {
         let (model, _, _) = try attachedModel()
