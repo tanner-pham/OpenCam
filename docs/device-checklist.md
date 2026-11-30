@@ -32,7 +32,7 @@ A failed check is information, not an emergency: note what happened and move on.
 - [ ] 1x, HEIF at 48 MP: the `.HEIC` is 8064 x 6048.
 - [ ] RAW alone and HEIF alone each write the right file. No size offered fails.
 - [ ] RAW and RAW + HEIF are offered on 0.5x and 1x only. 0.5x RAW writes a DNG. On 2x the RAW chips read "RAW needs the 0.5x or 1x lens." and HEIF works.
-- [ ] Both front lenses are HEIF only: HEIF works and no RAW is offered.
+- [ ] Outer front lens: the scan of 11 Nov 2026 lists RAW and RAW + HEIF at 4032 x 4032. Take one of each and check the DNG's size. Inner front lens: HEIF only, no RAW offered.
 - [ ] Ten quick presses give ten distinct numbers, no overwrite, no crash.
 - [ ] The strip thumbnail shows the newest photo and opens it.
 - [ ] Camera Control, if present: a full press takes a photo; a light press shows zoom and exposure sliders.
