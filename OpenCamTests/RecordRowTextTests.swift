@@ -81,5 +81,9 @@ import Testing
         #expect(!stripped.videoOptions.contains { $0.colour == .appleLog || $0.colour == .appleLog2 })
         #expect(stripped.writerOptions.isEmpty)
         #expect(!stripped.withWriterOptions(.all).writerOptions.isEmpty)
+        // RAW photos come at 12 MP only on the phone (measured 19 Nov 2026); HEIF keeps every size.
+        #expect(stripped.photoOptions.contains { $0.format.includesRAW })
+        #expect(!stripped.photoOptions.contains { $0.format.includesRAW && $0.megapixels > 12 })
+        #expect(stripped.photoOptions.contains { $0.format == .heif && $0.megapixels == 48 })
     }
 }

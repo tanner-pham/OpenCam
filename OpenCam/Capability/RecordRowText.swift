@@ -41,10 +41,12 @@ nonisolated enum RecordRowText {
 }
 
 nonisolated extension CaptureCapabilities {
-    /// What the phone's own scan holds: no ProRes, no RAW, no Apple Log colours, and no writer options. For checking the
-    /// Record settings the phone shows in the Simulator.
+    /// What the phone's own scan holds: no ProRes, no RAW video, no Apple Log colours, no writer options, and RAW photos at
+    /// 12 MP only, the one size the phone delivers them at (measured 19 Nov 2026). For checking the Record and Photo
+    /// settings the phone shows in the Simulator.
     func asThePhoneScans() -> CaptureCapabilities {
         var scanned = self
+        scanned.photoOptions = photoOptions.filter { !$0.format.includesRAW || $0.megapixels <= 12 }
         scanned.videoOptions = videoOptions.filter {
             $0.codec.family != .proRes && $0.codec.family != .raw && $0.colour != .appleLog && $0.colour != .appleLog2
         }
